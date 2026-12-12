@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dorothea ’26 · AR Experience</title>
+<style>
+@font-face{font-family:'Dorothea';src:url('assets/fonts/HVDComicSerifPro.otf') format('opentype');font-weight:100 900;font-display:swap}
+:root{--ink:#05060f;--wine:#4a0a12;--gold:#ffc66b;--cream:#f7e3b5;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:Georgia,'Times New Roman',serif}
+#cam,#gl{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover;opacity:0;z-index:0;background:#000}
+#gl{z-index:1}
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-gradient(ellipse at 50% 70%,var(--wine),var(--ink) 75%)}
+#intro h1{font-family:Dorothea,Georgia,serif;font-weight:bold;font-size:clamp(38px,12.5vw,76px);color:var(--gold);line-height:1;text-shadow:0 4px 24px rgba(255,170,60,.35)}
+#intro .sub{font-style:italic;font-size:clamp(18px,5vw,26px);margin:14px 0 28px}
+#intro .meta{font-size:15px;line-height:1.7;opacity:.9;margin-bottom:34px}
+button{font:inherit;cursor:pointer}
+#go{background:var(--gold);color:#2a0a0a;border:0;border-radius:40px;padding:16px 38px;font-size:18px;font-weight:bold;box-shadow:0 0 0 6px rgba(255,198,107,.18),0 10px 30px rgba(255,150,40,.35)}
+#note{margin-top:22px;font-size:12.5px;opacity:.65;max-width:300px}
+#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:rgba(20,4,8,.78);border:1px solid rgba(255,198,107,.5);border-radius:30px;padding:10px 20px;font-size:14px;white-space:nowrap}
+#bar{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:10px;justify-content:center;pointer-events:auto}
+#bar button{background:rgba(20,4,8,.82);color:var(--cream);border:1px solid rgba(255,198,107,.55);border-radius:30px;padding:12px 18px;font-size:15px}
+#bar #gift{background:var(--gold);color:#2a0a0a;font-weight:bold}
+#card{position:absolute;left:50%;bottom:118px;transform:translate(-50%,12px);width:min(86vw,340px);text-align:center;background:rgba(40,6,14,.92);border:1px solid var(--gold);border-radius:14px;padding:16px 18px;font-size:18px;line-height:1.4;opacity:0;transition:.35s}
+#card.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#card{transition:none}}
+#steps{margin:24px 0 0;padding:0;list-style-position:inside;font-size:14px;line-height:1.9;opacity:.85}#note{margin-top:8px}
+#bar{flex-wrap:wrap;padding:0 10px}#bar button.i{padding:12px 15px;min-width:46px}#snap{display:none}
+#card{white-space:pre-line}
+#score{position:absolute;top:62px;left:50%;transform:translateX(-50%);display:none;background:rgba(20,4,8,.78);border:1px solid rgba(255,198,107,.5);border-radius:30px;padding:7px 16px;font-size:14px;white-space:nowrap}
+#xh{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid var(--gold);border-radius:50%;display:none;opacity:.7;transition:transform .1s}
+#card b{color:var(--gold);font-size:19px}
+#card .f{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,198,107,.35);font-size:14px;color:var(--gold)}
+#back{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:18px;color:var(--cream);opacity:.75;font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+
+<div id="intro">
+  <a id="back" href="index.html">← Event page</a>
+  <h1>Dorothea ’26</h1>
+  <p class="sub">The Gift Beyond the Christmas Star</p>
+  <p class="meta">Thursday, 17th December 2026<br>6:30 PM onwards · E1 Hall<br>Uva Wellassa University of Sri Lanka<br>Organised by the Catholic Students’ Movement of Uva Wellassa University</p>
+  <button id="go">Enter the AR experience</button>
+  <button id="cal" style="margin-top:14px;background:none;border:1px solid rgba(255,198,107,.55);color:var(--cream);border-radius:30px;padding:11px 24px;font-size:15px">Add to calendar</button>
+  <ol id="steps"><li>Point your phone at the floor</li><li>Tap to place the scene</li><li>Look up. Santa is on his way</li></ol><p id="note">Allow camera access when asked.</p>
+</div>
+
+<div id="hud">
+  <div id="hint">Move your phone slowly to find a surface</div>
+  <div id="score">✨ 0 / 16 discovered</div>
+  <div id="xh"></div>
+  <div id="card"></div>
+  <div id="bar">
+    <button id="snd" class="i" aria-label="Sound">🔊</button>
+    <button id="smaller" class="i" aria-label="Make smaller">−</button>
+    <button id="bigger" class="i" aria-label="Make bigger">+</button>
+    <button id="snap" class="i" aria-label="Take photo">📸</button>
+    <button id="again" class="i" aria-label="Move scene">↺</button>
+    <button id="exit" class="i" aria-label="Exit">✕</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), D=Math.PI/180;
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,1,.01,50);
+scene.add(new THREE.HemisphereLight(0xfff2d0,0x2a1020,1.1));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(2,4,2);scene.add(sun);
+const world=new THREE.Group();world.visible=false;scene.add(world);
+
+const M=(c,e)=>new THREE.MeshStandardMaterial({color:c,emissive:e||0,roughness:.5,metalness:.25});
+const mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o};
+const pts=a=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));return g};
+const tex=(draw,s=128)=>{const c=document.createElement('canvas');c.width=c.height=s;draw(c.getContext('2d'),s);return new THREE.CanvasTexture(c)};
+const dot=tex((x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(255,215,120,.8)');g.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=g;x.fillRect(0,0,s,s)});
+const glowMat=(o={})=>new THREE.PointsMaterial(Object.assign({map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending},o));
+
+/* ---------- Christmas tree + star ---------- */
+const tree=new THREE.Group();world.add(tree);
+tree.add(mesh(new THREE.CylinderGeometry(.06,.08,.25,12),M(0x5a3417),0,.125,0));
+[[.5,.55,.45,0x0e6b2e],[.4,.5,.8,0x128a3a],[.3,.45,1.1,0x18a548]].forEach(([r,h,y,c])=>tree.add(mesh(new THREE.ConeGeometry(r,h,20),M(c),0,y,0)));
+const bulbs=[],cols=[0xd8202f,0xffc23d,0x3d7bff,0xffffff];
+for(let i=0;i<34;i++){
+  const y=.3+Math.random()*.9,r=.5*(1.36-y)/1.05*.95,a=Math.random()*6.283;
+  const b=mesh(new THREE.SphereGeometry(i%2?.025:.035,10,10),new THREE.MeshBasicMaterial({color:cols[i%4]}),Math.cos(a)*r,y,Math.sin(a)*r);
+  tree.add(b);bulbs.push(b);
+}
+const sh=new THREE.Shape();
+for(let i=0;i<10;i++){const r=i%2?.05:.11,a=i*Math.PI/5+Math.PI/2;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const star=mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xffd86b}),0,1.45,-.015);
+tree.add(star);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+glow.scale.set(.9,.9,1);glow.position.set(0,1.45,0);tree.add(glow);
+const starLight=new THREE.PointLight(0xffd27a,1.3,4);starLight.position.set(0,1.45,0);tree.add(starLight);
+
+/* ---------- floating title ---------- */
+const bc=document.createElement('canvas');bc.width=1024;bc.height=300;
+const bx=bc.getContext('2d'),bTex=new THREE.CanvasTexture(bc);
+const BL=['The Gift Beyond the Christmas Star','Thursday, 17th December 2026','6:30 PM onwards · E1 Hall','Catholic Students’ Movement of Uva Wellassa University'];
+let bi=-1;
+function fit(x,t,px,max,fam,st){let f=px+2;do{f-=2;x.font=(st||'')+f+'px '+fam}while(x.measureText(t).width>max&&f>16)}
+function drawBanner(i){
+  bx.clearRect(0,0,1024,300);bx.textAlign='center';bx.shadowColor='#000';bx.shadowBlur=14;
+  bx.fillStyle='#ffc66b';fit(bx,'Dorothea ’26',150,960,'Dorothea,Georgia,serif','bold ');bx.fillText('Dorothea ’26',512,150);
+  let f=54;bx.fillStyle='#f7e3b5';
+  do{f-=2;bx.font='italic '+f+'px Georgia,serif'}while(bx.measureText(BL[i]).width>960&&f>20);
+  bx.fillText(BL[i],512,235);bTex.needsUpdate=true;
+}
+drawBanner(0);
+const banner=new THREE.Sprite(new THREE.SpriteMaterial({map:bTex,transparent:true,depthTest:false}));
+banner.scale.set(1.6,.47,1);banner.position.y=2.4;world.add(banner);
+
+/* ---------- Santa's sleigh + reindeer ---------- */
+function reindeer(nose){
+  const g=new THREE.Group(),b=M(0x8b5a2b);
+  g.add(mesh(new THREE.BoxGeometry(.1,.1,.22),b,0,.2,0));
+  g.add(mesh(new THREE.BoxGeometry(.07,.07,.1),b,0,.29,.15));
+  [[-.035,-.08],[.035,-.08],[-.035,.08],[.035,.08]].forEach(([x,z])=>g.add(mesh(new THREE.CylinderGeometry(.01,.01,.16,6),M(0x5a3a1a),x,.08,z)));
+  [-1,1].forEach(s=>{const a=mesh(new THREE.CylinderGeometry(.005,.008,.1,5),M(0xd9c29a),s*.04,.38,.15);a.rotation.z=-s*.5;g.add(a)});
+  if(nose)g.add(mesh(new THREE.SphereGeometry(.02,8,8),new THREE.MeshBasicMaterial({color:0xff2222}),0,.29,.21));
+  return g;
+}
+const sleigh=new THREE.Group();world.add(sleigh);
+const inner=new THREE.Group();inner.scale.setScalar(1.5);sleigh.add(inner);
+inner.add(mesh(new THREE.BoxGeometry(.22,.08,.34),M(0xb3182b),0,.12,0));
+inner.add(mesh(new THREE.BoxGeometry(.22,.12,.04),M(0xb3182b),0,.2,-.16));
+[-.09,.09].forEach(x=>inner.add(mesh(new THREE.BoxGeometry(.02,.02,.42),M(0xffc23d,0x443300),x,.03,.02)));
+inner.add(mesh(new THREE.SphereGeometry(.07,10,10),M(0x1b7a3a),0,.22,-.1));
+inner.add(mesh(new THREE.CylinderGeometry(.04,.05,.1,10),M(0xd8202f),0,.22,.06));
+inner.add(mesh(new THREE.SphereGeometry(.03,10,10),M(0xffe0bd),0,.31,.06));
+inner.add(mesh(new THREE.ConeGeometry(.035,.07,10),M(0xd8202f),0,.37,.06));
+[[-.06,.4],[.06,.4],[-.06,.62],[.06,.62]].forEach(([x,z],i)=>{const r=reindeer(i>1);r.position.set(x,0,z);inner.add(r)});
+const sb=document.createElement('canvas');sb.width=512;sb.height=128;const sbx=sb.getContext('2d'),sbTex=new THREE.CanvasTexture(sb);
+function drawSB(){
+  sbx.clearRect(0,0,512,128);sbx.textAlign='center';sbx.shadowColor='#000';sbx.shadowBlur=8;
+  sbx.fillStyle='#ffc66b';fit(sbx,'Dorothea ’26 · 17 Dec',54,480,'Dorothea,Georgia,serif','bold ');sbx.fillText('Dorothea ’26 · 17 Dec',256,60);
+  sbx.fillStyle='#f7e3b5';sbx.font='italic 34px Georgia,serif';sbx.fillText('6:30 PM · E1 Hall',256,104);sbTex.needsUpdate=true;
+}
+drawSB();
+const sban=new THREE.Sprite(new THREE.SpriteMaterial({map:sbTex,transparent:true}));
+sban.scale.set(.7,.175,1);sban.position.set(0,.45,-.65);sleigh.add(sban);
+const TN=60,tp=new Float32Array(TN*3),trail=new THREE.Points(pts(tp),glowMat({size:.07,color:0xffd36b}));
+trail.frustumCulled=false;world.add(trail);
+
+/* ---------- snow ---------- */
+const SN=450,sp=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*4;sp[i*3+1]=Math.random()*3;sp[i*3+2]=(Math.random()-.5)*4}
+const snow=new THREE.Points(pts(sp),glowMat({size:.045,color:0xffffff,opacity:.85}));snow.frustumCulled=false;world.add(snow);
+
+/* ---------- castle ---------- */
+const castle=new THREE.Group();castle.position.set(2,0,-2);castle.scale.setScalar(.55);world.add(castle);
+const stone=M(0x9a7640,0x2a1a05),roofM=M(0x2f3566,0x080a18),winM=new THREE.MeshBasicMaterial({color:0xffc861});
+castle.add(mesh(new THREE.BoxGeometry(1.7,.55,.5),stone,0,.275,0));
+[[0,1.6,.17],[-.4,1.1,.12],[.4,1,.12],[.75,.7,.1],[-.75,.8,.1]].forEach(([x,h,r])=>{
+  castle.add(mesh(new THREE.CylinderGeometry(r,r,h,12),stone,x,h/2,0));
+  castle.add(mesh(new THREE.ConeGeometry(r*1.35,h*.38,12),roofM,x,h+h*.19,0));
+  for(let k=1;k<=Math.floor(h*3);k++)castle.add(mesh(new THREE.BoxGeometry(.03,.05,.02),winM,x,k*.3-.1,r));
+});
+for(let k=0;k<7;k++)castle.add(mesh(new THREE.BoxGeometry(.05,.08,.02),winM,-.7+k*.23,.3,.25));
+const cl=new THREE.PointLight(0xffb060,.9,3);cl.position.set(0,.6,.6);castle.add(cl);
+
+/* ---------- discoverable spots ---------- */
+const spots=[],V3=(x,y,z)=>new THREE.Vector3(x,y,z),goldM=M(0xffc23d,0x332200);
+const haloMat=()=>new THREE.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+function addSpot(o){
+  o.i=spots.length;o.open=false;o.t=0;o.dwell=0;
+  o.hit=mesh(new THREE.SphereGeometry(o.hr,8,8),new THREE.MeshBasicMaterial({visible:false}),o.pos.x,o.pos.y,o.pos.z);world.add(o.hit);
+  o.halo=new THREE.Sprite(haloMat());o.halo.scale.set(o.hs,o.hs,1);o.halo.position.set(o.pos.x,o.hy,o.pos.z);world.add(o.halo);
+  spots.push(o);
+}
+function mkGift(x,y,z,s,c,hang){
+  const gd=new THREE.Group();gd.position.set(x,y,z);gd.rotation.y=x*3;
+  gd.add(mesh(new THREE.BoxGeometry(s,s*.8,s),M(c),0,s*.4,0));
+  gd.add(mesh(new THREE.BoxGeometry(s*.16,s*.82,s*1.02),goldM,0,s*.4,0));
+  gd.add(mesh(new THREE.BoxGeometry(s*1.02,s*.82,s*.16),goldM,0,s*.4,0));
+  const lid=new THREE.Group();lid.position.y=s*.8;gd.add(lid);
+  lid.add(mesh(new THREE.BoxGeometry(s*1.08,s*.2,s*1.08),M(c),0,s*.1,0));
+  lid.add(mesh(new THREE.BoxGeometry(s*.16,s*.22,s*1.1),goldM,0,s*.1,0));
+  lid.add(mesh(new THREE.SphereGeometry(s*.14,10,10),goldM,0,s*.3,0));
+  if(hang)gd.add(mesh(new THREE.CylinderGeometry(.004,.004,.12,5),goldM,0,s+.06,0));
+  world.add(gd);return lid;
+}
+/* gifts on the floor: love, friendship, kindness, faith */
+[[.9,.5,.2,0xc41e3a,'❤️ Love\nLove is the first gift. A smile in the corridor can heal someone’s whole day. Love your batchmates like family.'],
+ [-1,.3,.22,0x2a4fb8,'🤝 Friendship\nFriendship across faculties, batches and beliefs is our campus’s strength. Say hello to someone new today.'],
+ [.3,1,.2,0xe0a800,'💛 Kindness\nBe kind in the canteen, the hostel and the lecture hall. No act of kindness is too small.'],
+ [-.5,-.9,.24,0x8a2be2,'🕊️ Faith\nFaith lifts us when exams feel heavy. Pray, hope, and trust that your effort will bear fruit.']
+].forEach(([x,z,s,c,msg])=>addSpot({kind:'gift',lid:mkGift(x,0,z,s,c),s,pos:V3(x,s*.5,z),r:.55,flat:true,hr:s*1.3,hs:.45,hy:s+.28,msg}));
+/* gifts hanging on the tree: motivation */
+[[.3,.4,.18,.1,0xc41e3a,'🚀 Dream big\nYour degree is a seed. Water it every day and dream bigger than your fears.'],
+ [-.26,.7,.1,.1,0x2a4fb8,'🔥 Keep going\nFailing a paper is not failing at life. Get up, learn, try again.'],
+ [.12,1,-.17,.09,0x8a2be2,'🌟 Believe in yourself\nYou were chosen to be here. You are more capable than you think.']
+].forEach(([x,y,z,s,c,msg])=>addSpot({kind:'gift',lid:mkGift(x,y,z,s,c,true),s,pos:V3(x,y+s*.5,z),r:.5,flat:false,hr:s*2.2,hs:.25,hy:y+s+.2,msg}));
+addSpot({kind:'tree',pos:V3(0,.55,0),r:.8,flat:true,hr:.5,hs:.6,hy:.9,msg:'🎄 Grow strong roots\nLike this tree, build your values first. Then reach for the heights.'});
+addSpot({kind:'star',pos:V3(0,1.45,0),r:.55,flat:false,hr:.22,hs:.5,hy:1.45,msg:'⭐ Follow the star\nThe Magi kept walking until they found the gift. Keep following your purpose, semester after semester. Dorothea ’26 invites us to look beyond the star to the gift it leads to.'});
+addSpot({kind:'castle',pos:V3(2,.6,-2),r:1,flat:true,hr:.9,hs:.8,hy:1.2,msg:'🏰 Our campus, our home\nYou belong to a university that sends graduates to serve the nation. Make it proud. Dorothea ’26 is our campus Christmas celebration.'});
+/* floating symbols */
+const ext=(shape,col,x,y,z,k)=>{const g=new THREE.ExtrudeGeometry(shape,{depth:.02,bevelEnabled:false});g.scale(k,k,k);g.translate(0,0,-.01*k);
+  const o=mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true}),x,y,z);world.add(o);return o};
+const heart=new THREE.Shape();heart.moveTo(0,-.1);heart.bezierCurveTo(-.14,0,-.14,.13,-.06,.13);heart.bezierCurveTo(-.02,.13,0,.1,0,.08);heart.bezierCurveTo(0,.1,.02,.13,.06,.13);heart.bezierCurveTo(.14,.13,.14,0,0,-.1);
+const cross=new THREE.Shape();[[-.025,.12],[.025,.12],[.025,.05],[.07,.05],[.07,0],[.025,0],[.025,-.12],[-.025,-.12],[-.025,0],[-.07,0],[-.07,.05],[-.025,.05]].forEach(([x,y],i)=>cross[i?'lineTo':'moveTo'](x,y));
+[[heart,0xff4d6a,-1.3,1,.8,1.4,'❤️ Love in action\nLove is not only felt, it is shown. Listen to a friend today.'],
+ [cross,0xffd86b,1.2,1.3,-.9,1.3,'✝️ Faith together\nWhatever road you walk, you do not walk it alone. We are one campus family.'],
+ [sh,0xffd86b,0,1.2,1.5,1.2,'✨ Small steps\nA little study every day beats a last-night cram.']
+].forEach(([shape,col,x,y,z,k,msg])=>addSpot({kind:'fstar',obj:ext(shape,col,x,y,z,k),pos:V3(x,y,z),r:.6,flat:false,hr:.3,hs:.4,hy:y,msg}));
+/* people holding hands */
+const chain=new THREE.Group();chain.position.set(-1.5,0,-.9);chain.scale.setScalar(1.8);world.add(chain);
+const figs=[],fp=[];
+for(let k=0;k<5;k++){
+  const a=(k-2)*.55,x=Math.sin(a)*.3,z=Math.cos(a)*.3-.3,f=new THREE.Group();f.position.set(x,0,z);
+  f.add(mesh(new THREE.ConeGeometry(.05,.14,10),M([0xd8202f,0x2a4fb8,0x1b7a3a,0xffc23d,0x8a2be2][k]),0,.07,0));
+  f.add(mesh(new THREE.SphereGeometry(.035,10,10),M(0xffe0bd),0,.17,0));
+  chain.add(f);figs.push(f);fp.push(V3(x,.11,z));
+}
+for(let k=0;k<4;k++){
+  const a=fp[k],b=fp[k+1],d=b.clone().sub(a),m=mesh(new THREE.CylinderGeometry(.01,.01,d.length(),6),M(0xffe0bd),(a.x+b.x)/2,.11,(a.z+b.z)/2);
+  m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());chain.add(m);
+}
+addSpot({kind:'people',figs,pos:V3(-1.5,.2,-1.1),r:.7,flat:true,hr:.45,hs:.5,hy:.65,msg:'🤝 Hand in hand\nWhen you reach out a hand, two people rise. Lift someone up this week.'});
+/* a table to share */
+const tb=new THREE.Group();tb.position.set(1.5,0,1.1);tb.scale.setScalar(1.4);world.add(tb);
+const wood=M(0x6b3f1d);
+tb.add(mesh(new THREE.CylinderGeometry(.28,.28,.03,20),wood,0,.3,0));
+tb.add(mesh(new THREE.CylinderGeometry(.03,.03,.3,10),wood,0,.15,0));
+tb.add(mesh(new THREE.CylinderGeometry(.12,.12,.02,16),wood,0,.01,0));
+tb.add(mesh(new THREE.CylinderGeometry(.13,.13,.09,20),M(0xf5e6c8),0,.365,0));
+tb.add(mesh(new THREE.SphereGeometry(.03,8,8),M(0xd8202f),.07,.42,0));
+tb.add(mesh(new THREE.SphereGeometry(.03,8,8),M(0xd8202f),-.06,.42,.04));
+tb.add(mesh(new THREE.CylinderGeometry(.012,.012,.08,8),M(0xffffff),0,.45,0));
+[-.17,.17].forEach(x=>tb.add(mesh(new THREE.CylinderGeometry(.03,.025,.05,10),M(0xffffff),x,.345,.12)));
+const flame=new THREE.Sprite(haloMat());flame.material.color.set(0xffa040);flame.scale.set(.12,.12,1);flame.position.set(0,.52,0);tb.add(flame);
+addSpot({kind:'share',flame,pos:V3(1.5,.5,1.1),r:.7,flat:true,hr:.45,hs:.5,hy:1,msg:'🍰 Share what you have\nShare your notes, your meal, your time. What we share multiplies.'});
+
+/* invitation signpost */
+const sg=new THREE.Group();sg.position.set(.9,0,-1.4);sg.rotation.y=-.57;world.add(sg);
+sg.add(mesh(new THREE.CylinderGeometry(.02,.02,.7,8),wood,0,.35,0));
+const sgc=document.createElement('canvas');sgc.width=512;sgc.height=320;const sx=sgc.getContext('2d'),sgTex=new THREE.CanvasTexture(sgc);
+function drawSign(){
+  sx.clearRect(0,0,512,320);sx.fillStyle='#4a0a12';sx.fillRect(0,0,512,320);sx.strokeStyle='#ffc66b';sx.lineWidth=8;sx.strokeRect(10,10,492,300);
+  sx.textAlign='center';sx.fillStyle='#ffc66b';fit(sx,'Dorothea ’26',64,440,'Dorothea,Georgia,serif','bold ');sx.fillText('Dorothea ’26',256,85);
+  sx.fillStyle='#f7e3b5';sx.font='italic 28px Georgia,serif';sx.fillText('The Gift Beyond the Christmas Star',256,125);
+  sx.font='32px Georgia,serif';sx.fillText('Thu, 17th December 2026',256,185);sx.fillText('6:30 PM onwards',256,230);
+  sx.font='27px Georgia,serif';sx.fillText('E1 Hall, Uva Wellassa University',256,275);sgTex.needsUpdate=true;
+}
+drawSign();
+sg.add(mesh(new THREE.PlaneGeometry(.64,.4),new THREE.MeshBasicMaterial({map:sgTex,side:THREE.DoubleSide}),0,.75,.03));
+addSpot({kind:'sign',nofact:true,pos:V3(.9,.7,-1.4),r:.75,flat:true,hr:.45,hs:.6,hy:1.25,msg:'🎟️ You are invited!\nCome and celebrate Christmas with the Catholic Students’ Movement. Thursday, 17th December 2026, 6:30 PM onwards, at E1 Hall.'});
+
+/* ---------- gift burst ---------- */
+const CN=160,cp=new Float32Array(CN*3),cv=new Float32Array(CN*3);let cT=0;
+const conf=new THREE.Points(pts(cp),glowMat({size:.07,color:0xffd36b}));conf.visible=false;conf.frustumCulled=false;world.add(conf);
+function burst(px=0,py=1.45,pz=0){
+  for(let i=0;i<CN;i++){
+    cp[i*3]=px;cp[i*3+1]=py;cp[i*3+2]=pz;
+    const a=Math.random()*6.283,b=Math.random()*3.14,s=.5+Math.random()*.9;
+    cv[i*3]=Math.sin(b)*Math.cos(a)*s;cv[i*3+1]=Math.cos(b)*s+.6;cv[i*3+2]=Math.sin(b)*Math.sin(a)*s;
+  }
+  cT=2;conf.visible=true;
+}
+let cardTimer,score=0,bigT=0,treeT=0,castleT=0;
+
+/* ---------- placement (WebXR) ---------- */
+const reticle=new THREE.Mesh(new THREE.RingGeometry(.12,.15,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc66b}));
+reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+let mode=0,placed=false,hitSrc=null,session=null,t0=0,anchor=null;
+
+/* ---------- render loop ---------- */
+renderer.setAnimationLoop((ts,frame)=>{
+  const t=ts/1000,dt=Math.min(.05,t-t0);t0=t;
+  if(mode===1&&placed&&anchor&&frame&&frame.trackedAnchors&&frame.trackedAnchors.has(anchor)){
+    const pz=frame.getPose(anchor.anchorSpace,renderer.xr.getReferenceSpace());
+    if(pz){const p=pz.transform.position,q=pz.transform.orientation;world.position.set(p.x,p.y,p.z);world.quaternion.set(q.x,q.y,q.z,q.w)}
+  }
+  if(mode===1&&!placed&&frame&&hitSrc){
+    const r=frame.getHitTestResults(hitSrc);
+    if(r.length){reticle.visible=true;reticle.matrix.fromArray(r[0].getPose(renderer.xr.getReferenceSpace()).transform.matrix);$('hint').textContent='Tap to place the scene'}
+    else reticle.visible=false;
+  }
+  if(!mode)return;
+  if(placed)updateGifts(t,dt);
+  {const ni=Math.floor(t/4)%4;if(ni!==bi){bi=ni;drawBanner(ni)}}
+  const a=t*.45,R=1.5,y=1.8+Math.sin(t*1.3)*.1;
+  sleigh.position.set(Math.cos(a)*R,y,-Math.sin(a)*R);
+  sleigh.rotation.y=Math.atan2(-Math.sin(a),-Math.cos(a));
+  inner.rotation.z=Math.sin(t*2)*.05;
+  tp.copyWithin(3,0,(TN-1)*3);tp[0]=sleigh.position.x;tp[1]=sleigh.position.y+.05;tp[2]=sleigh.position.z;
+  trail.geometry.attributes.position.needsUpdate=true;
+  star.rotation.y=t;star.scale.setScalar(1+Math.max(0,bigT)*.5);bigT-=dt;glow.material.opacity=.75+.25*Math.sin(t*3);
+  bulbs.forEach((b,i)=>b.scale.setScalar(1+.45*Math.sin(t*3+i)+Math.max(0,treeT)*.8*Math.sin(t*25+i)));treeT-=dt;cl.intensity=.9+Math.max(0,castleT)*2;castleT-=dt;
+  for(let i=0;i<SN;i++){sp[i*3+1]-=dt*.2;if(sp[i*3+1]<0)sp[i*3+1]=3}
+  snow.geometry.attributes.position.needsUpdate=true;
+  if(cT>0){
+    cT-=dt;
+    for(let i=0;i<CN;i++){cp[i*3]+=cv[i*3]*dt;cp[i*3+1]+=cv[i*3+1]*dt;cp[i*3+2]+=cv[i*3+2]*dt;cv[i*3+1]-=1.2*dt}
+    conf.geometry.attributes.position.needsUpdate=true;conf.material.opacity=Math.min(1,cT);
+    if(cT<=0)conf.visible=false;
+  }
+  if(mode===2){camera.position.set(0,0,0)}
+  renderer.render(scene,camera);
+});
+
+/* ---------- features ---------- */
+function countdown(){
+  const d=Math.ceil((Date.UTC(2026,11,17,13,0)-Date.now())/864e5);
+  return d>1?'⏳ '+d+' days to go until Dorothea ’26!':d===1?'⏳ Dorothea ’26 is tomorrow!':d===0?'🎉 Dorothea ’26 is today. See you at 6:30 PM!':'Thank you for celebrating Dorothea ’26 with us!';
+}
+
+let sc=1;const resz=f=>{sc=Math.max(.5,Math.min(2.2,sc*f));world.scale.setScalar(sc)};
+$('bigger').onclick=()=>resz(1.2);$('smaller').onclick=()=>resz(1/1.2);
+
+let ac=null,muted=false,playing=false,mT=0;
+const NF={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+const tune=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+function bell(f,t,d){
+  const g=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();
+  a.frequency.value=f;b.frequency.value=f*2.76;a.connect(g);b.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);
+  a.start(t);b.start(t);a.stop(t+d+.7);b.stop(t+d+.7);
+}
+function playTune(){
+  let t=ac.currentTime+.1;
+  tune.forEach(([n,b])=>{if(!muted)bell(NF[n],t,b*.3);t+=b*.3});
+  mT=setTimeout(playTune,(t-ac.currentTime+1.5)*1000);
+}
+function startAudio(){
+  if(playing)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();playing=true;playTune()}catch(e){}
+}
+function stopAudio(){playing=false;clearTimeout(mT);try{ac&&ac.suspend()}catch(e){}}
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊'};
+
+$('snap').onclick=()=>{
+  const gl=$('gl'),cam=$('cam'),c=document.createElement('canvas');c.width=gl.width;c.height=gl.height;
+  const x=c.getContext('2d');
+  if(cam.videoWidth){const k=Math.max(c.width/cam.videoWidth,c.height/cam.videoHeight);x.drawImage(cam,(c.width-cam.videoWidth*k)/2,(c.height-cam.videoHeight*k)/2,cam.videoWidth*k,cam.videoHeight*k)}
+  renderer.render(scene,camera);x.drawImage(gl,0,0,c.width,c.height);
+  const h=c.height*.1,g=x.createLinearGradient(0,c.height-h*1.6,0,c.height);g.addColorStop(0,'rgba(20,4,8,0)');g.addColorStop(1,'rgba(20,4,8,.85)');
+  x.fillStyle=g;x.fillRect(0,c.height-h*1.6,c.width,h*1.6);
+  x.textAlign='center';x.fillStyle='#ffc66b';x.font='bold '+h*.42+'px Dorothea,Georgia,serif';x.fillText('Dorothea ’26',c.width/2,c.height-h*.7);
+  x.fillStyle='#f7e3b5';x.font='italic '+h*.24+'px Georgia,serif';x.fillText('17 December 2026 · E1 Hall · Uva Wellassa University',c.width/2,c.height-h*.25);
+  c.toBlob(async b=>{
+    const f=new File([b],'dorothea-26.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Dorothea ’26'});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dorothea-26.png';a.click();
+    const cd=$('card');cd.textContent='📸 Photo saved';cd.classList.add('on');setTimeout(()=>cd.classList.remove('on'),2500);
+  },'image/png');
+};
+
+$('cal').onclick=()=>{
+  const b='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:dorothea26@csm-uwu\r\nDTSTAMP:20261201T000000Z\r\nDTSTART:20261217T130000Z\r\nDTEND:20261217T160000Z\r\nSUMMARY:Dorothea ’26 – The Gift Beyond the Christmas Star\r\nLOCATION:E1 Hall\\, Uva Wellassa University of Sri Lanka\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'text/calendar'}));a.download='dorothea-26.ics';a.click();
+};
+
+/* ---------- discovery game ---------- */
+const _v=new THREE.Vector3(),ray=new THREE.Raycaster();let cool=0;
+const FACTS=['🎄 Dorothea ’26 · The Gift Beyond the Christmas Star','📅 Join us on Thursday, 17th December 2026','🕡 Dorothea ’26 begins at 6:30 PM','📍 Venue: E1 Hall, Uva Wellassa University','🎄 The Christmas celebration of Uva Wellassa University of Sri Lanka','🙏 Organised by the Catholic Students’ Movement of Uva Wellassa University'];
+function showCard(m,ms=6000,fact){
+  const c=$('card'),i=m.indexOf('\n'),h=i<0?m:m.slice(0,i),b=i<0?'':m.slice(i+1);
+  c.innerHTML='<b>'+h+'</b>'+(b?'<br>'+b.replace(/\n/g,'<br>'):'')+(fact?'<div class="f">'+fact+'</div>':'');
+  c.classList.add('on');clearTimeout(cardTimer);cardTimer=setTimeout(()=>c.classList.remove('on'),ms);
+}
+function chime(){if(!ac||muted)return;try{[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,ac.currentTime+i*.09,.15))}catch(e){}}
+function openSpot(o){
+  o.open=true;o.t=0;score++;cool=4;
+  burst(o.pos.x,o.pos.y+.2,o.pos.z);chime();navigator.vibrate&&navigator.vibrate(40);
+  if(o.kind==='tree')treeT=2;if(o.kind==='star')bigT=3;if(o.kind==='castle')castleT=2;
+  $('score').textContent='✨ '+score+' / '+spots.length+' discovered';
+  showCard(o.msg,6000,o.nofact?null:FACTS[score%FACTS.length]);
+  if(score===spots.length){
+    setTimeout(()=>showCard('🎉 You found every message!\nSee you at Dorothea ’26\n📅 Thursday, 17th December 2026\n🕡 6:30 PM onwards\n📍 E1 Hall, Uva Wellassa University\n🙏 Organised by the Catholic Students’ Movement\n'+countdown(),9000),6200);
+    $('hint').textContent='Tap ↺ to play again';bigT=3;navigator.vibrate&&navigator.vibrate([60,40,120]);
+  }
+}
+function resetGifts(){
+  score=0;$('score').textContent='✨ 0 / '+spots.length+' discovered';
+  spots.forEach(o=>{
+    o.open=false;o.t=0;o.dwell=0;o.halo.material.opacity=1;o.halo.position.y=o.hy;
+    if(o.lid){o.lid.scale.setScalar(1);o.lid.position.y=o.s*.8;o.lid.rotation.z=0}
+    if(o.obj){o.obj.scale.setScalar(1);o.obj.material.opacity=1}
+    if(o.figs)o.figs.forEach(f=>f.position.y=0);
+  });
+}
+function updateGifts(t,dt){
+  cool-=dt;
+  camera.getWorldPosition(_v);world.worldToLocal(_v);
+  let aimed=null,xh=0,best=null,bv=1;
+  if(mode===2){
+    ray.setFromCamera({x:0,y:0},camera);
+    const h=ray.intersectObjects(spots.filter(o=>!o.open).map(o=>o.hit));
+    aimed=h.length?spots.find(o=>o.hit===h[0].object):null;
+  }
+  spots.forEach((o,i)=>{
+    if(o.flame){const f=(o.open?.3:.12)+Math.sin(t*18+i)*.02;o.flame.scale.set(f,f,1)}
+    if(!o.open){
+      if(mode===1){const d=(o.flat?Math.hypot(_v.x-o.pos.x,_v.z-o.pos.z):_v.distanceTo(o.pos))/o.r;if(d<bv){bv=d;best=o}}
+      else{o.dwell=o===aimed?o.dwell+dt:Math.max(0,o.dwell-dt*2);xh=Math.max(xh,o.dwell);if(o.dwell>1)best=o}
+      const b=Math.sin(t*2+i)*.04;o.halo.position.y=o.hy+b;
+      if(o.obj){o.obj.position.y=o.hy+b;o.obj.rotation.y=t}
+      o.halo.material.opacity=.7+.3*Math.sin(t*4+i);
+    }else{
+      o.t+=dt;const k=Math.min(1,o.t);
+      if(o.lid){o.lid.scale.setScalar(Math.max(.001,1-k));o.lid.position.y=o.s*.8+k*o.s*2.2;o.lid.rotation.z=k*3}
+      if(o.obj){o.obj.scale.setScalar(1+k);o.obj.material.opacity=1-k*.7;o.obj.rotation.y+=dt*6}
+      if(o.figs){const a=Math.max(0,1-o.t/2.5);o.figs.forEach((f,j)=>f.position.y=Math.abs(Math.sin(o.t*7+j))*.06*a)}
+      o.halo.position.y+=dt*.4;o.halo.material.opacity=Math.max(0,1-o.t/1.5);
+    }
+  });
+  if(best&&cool<=0)openSpot(best);
+  if(mode===2){const x=$('xh');x.style.transform='scale('+(1+Math.min(xh,1)*.9)+')';x.style.opacity=xh>0?1:.7}
+}
+
+/* ---------- start / stop ---------- */
+const showHud=on=>{on?startAudio():(stopAudio(),$('score').style.display='none');$('hud').style.display=on?'block':'none';$('intro').style.display=on?'none':'flex'};
+$('hud').addEventListener('beforexrselect',e=>e.preventDefault());
+
+async function startXR(){
+  showHud(true);
+  try{
+    session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay','anchors'],domOverlay:{root:$('hud')}});
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(session);
+    mode=1;placed=false;world.visible=false;
+    session.addEventListener('end',()=>{mode=0;hitSrc=null;reticle.visible=false;world.visible=false;showHud(false)});
+    session.addEventListener('select',async e=>{
+      if(!placed&&reticle.visible){
+        world.position.setFromMatrixPosition(reticle.matrix);world.visible=true;reticle.visible=false;placed=true;
+        navigator.vibrate&&navigator.vibrate(40);$('score').style.display='block';$('hint').textContent='Walk close to whatever glows';
+        try{const r=e.frame.getHitTestResults(hitSrc);if(r.length&&r[0].createAnchor)anchor=await r[0].createAnchor()}catch(_){anchor=null}
+      }
+    });
+    const vs=await session.requestReferenceSpace('viewer');
+    hitSrc=await session.requestHitTestSource({space:vs});
+  }catch(e){console.warn('XR failed, using camera mode',e);try{session&&await session.end()}catch(_){}session=null;mode=0;showHud(false);startFallback()}
+}
+
+let a0=null,gotOri=false,yaw=0,pitch=0,stream=null;
+const zee=new THREE.Vector3(0,0,1),eu=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5));
+function onOri(e){
+  if(e.alpha==null)return;gotOri=true;if(a0===null)a0=e.alpha;
+  const o=(screen.orientation?screen.orientation.angle:window.orientation||0)*D;
+  eu.set(e.beta*D,(e.alpha-a0)*D,-e.gamma*D,'YXZ');
+  camera.quaternion.setFromEuler(eu).multiply(q1).multiply(q0.setFromAxisAngle(zee,-o));
+}
+addEventListener('pointermove',e=>{
+  if(mode!==2||gotOri||!e.buttons)return;
+  yaw-=e.movementX*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.005));
+  camera.rotation.set(pitch,yaw,0,'YXZ');
+});
+async function startFallback(){
+  showHud(true);mode=2;a0=null;gotOri=false;
+  $('hint').textContent='Look around. Hold your gaze on what glows';$('score').style.display='block';$('xh').style.display='block';
+  if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){try{await DeviceOrientationEvent.requestPermission()}catch(e){}}
+  addEventListener('deviceorientation',onOri);
+  const cam=$('cam');cam.muted=true;cam.setAttribute('playsinline','');cam.setAttribute('webkit-playsinline','');
+  try{
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+    catch(e1){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+    cam.srcObject=stream;
+    await cam.play();
+    cam.style.opacity=1;
+  }catch(e){
+    console.warn(e);
+    $('hint').textContent='Camera could not start. Open this link in Chrome or Safari (not inside WhatsApp or Facebook)';
+  }
+  world.position.set(0,-1.3,-2.6);world.visible=true;placed=true;$('snap').style.display='block';
+}
+function stopFallback(){
+  removeEventListener('deviceorientation',onOri);
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  $('cam').style.opacity=0;$('snap').style.display='none';$('xh').style.display='none';mode=0;world.visible=false;showHud(false);
+}
+
+$('go').onclick=async()=>{
+  startAudio();let xr=false;
+  try{xr=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(e){}
+  xr?startXR():startFallback();
+};
+$('again').onclick=()=>{
+  if(score===spots.length){resetGifts();$('hint').textContent='Discover everything again!';return}
+  if(mode===1){placed=false;world.visible=false;try{anchor&&anchor.delete()}catch(_){}anchor=null;$('hint').textContent='Point at a surface, then tap to place'}
+  else a0=null;
+};
+$('exit').onclick=()=>{mode===1&&session?session.end():stopFallback()};
+
+(document.fonts?document.fonts.load('bold 100px Dorothea'):Promise.resolve()).then(()=>{bi=-1;drawSB();drawSign()}).catch(()=>{});
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dorothea ’26 · Moments</title>
+<style>
+@font-face{font-family:'Dorothea';src:url('assets/fonts/HVDComicSerifPro.otf') format('opentype');font-weight:100 900;font-display:swap}
+:root{--ink:#05060f;--wine:#4a0a12;--gold:#ffc66b;--cream:#f7e3b5;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:Georgia,'Times New Roman',serif}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#v,#ov{position:fixed;inset:0;width:100%;height:100%}
+#v{object-fit:cover;background:#000}
+#ov{pointer-events:none}
+
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-gradient(ellipse at 50% 70%,var(--wine),var(--ink) 75%)}
+#intro h1{font-family:Dorothea,Georgia,serif;font-weight:bold;color:var(--gold);font-size:clamp(38px,12.5vw,76px);line-height:1.05;text-shadow:0 4px 24px rgba(255,170,60,.35)}
+#intro .sub{font-style:italic;font-size:clamp(18px,5vw,24px);margin:12px 0 22px}
+#intro ul{list-style:none;padding:0;font-size:16px;line-height:2;margin-bottom:26px}
+#go{background:var(--gold);color:#2a0a0a;border:0;border-radius:40px;padding:16px 38px;font-size:18px;font-weight:bold;box-shadow:0 0 0 6px rgba(255,198,107,.18),0 10px 30px rgba(255,150,40,.35)}
+#go:disabled{opacity:.6}
+#msg{margin-top:18px;min-height:2.6em;font-size:14px;max-width:320px;opacity:.85}
+#priv{margin-top:6px;font-size:12.5px;opacity:.6;max-width:320px}
+#back{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:18px;color:var(--cream);opacity:.75;font-size:14px;text-decoration:none}
+
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}
+.pill{background:rgba(20,4,8,.78);border:1px solid rgba(255,198,107,.5);border-radius:30px}
+#top a,#top button{width:44px;height:44px;display:grid;place-items:center;text-decoration:none;font-size:18px}
+#prog{flex:1;padding:8px 16px;font-size:14px;text-align:center;position:relative;overflow:hidden}
+#prog i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
+#pop{position:absolute;top:38%;left:50%;font-size:min(34vw,170px);transform:translate(-50%,-50%) scale(0);opacity:0;line-height:1}
+#pop.on{animation:pop 1.4s ease-out}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#pop.on{animation:none;transform:translate(-50%,-50%) scale(1);opacity:1}}
+#card{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);width:min(88vw,360px);text-align:center;background:rgba(40,6,14,.93);border:1px solid var(--gold);border-radius:14px;padding:16px 18px;font-size:17px;line-height:1.45;opacity:0;transition:.35s}
+#card.on{opacity:1;transform:translate(-50%,0)}
+#card b{display:block;color:var(--gold);font-size:20px;margin-bottom:4px}
+#card .f{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,198,107,.35);font-size:13px;color:var(--gold)}
+#tray{position:absolute;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:0 12px;overflow-x:auto;pointer-events:auto}
+#tray img{height:58px;width:58px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);flex:none;cursor:pointer}
+#chips{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:0 12px;justify-content:center;flex-wrap:wrap}
+.chip{padding:7px 12px;font-size:13px;display:flex;gap:6px;align-items:center;transition:transform .2s,background .2s}
+.chip b{color:var(--gold)}
+.chip.hit{transform:scale(1.15);background:rgba(120,30,40,.9)}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(5,6,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#modal img{max-width:92vw;max-height:68vh;border-radius:14px;border:2px solid var(--gold)}
+#modal div{display:flex;gap:12px}
+#modal button{padding:12px 24px;border-radius:30px;border:1px solid rgba(255,198,107,.6);background:none}
+#modal #share{background:var(--gold);color:#2a0a0a;font-weight:bold;border:0}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted></video>
+<canvas id="ov"></canvas>
+
+<div id="intro">
+  <a id="back" href="index.html">← Event page</a>
+  <h1>Dorothea Moments</h1>
+  <p class="sub">Show your camera something kind</p>
+  <ul>
+    <li>🤗 Hug a friend</li>
+    <li>🤝 Shake hands</li>
+    <li>🙏 Join your hands in prayer</li>
+    <li>😊 Smile &nbsp;·&nbsp; 👍 Thumbs up</li>
+  </ul>
+  <button id="go">Start</button>
+  <p id="msg" role="status"></p>
+  <p id="priv">Everything is recognised on your phone. Photos stay on your device until you choose to share them.</p>
+</div>
+
+<div id="ui" hidden>
+  <div id="top">
+    <a class="pill" href="index.html" aria-label="Back to event page">←</a>
+    <div id="prog" class="pill"><span id="ptxt">Show something kind to the camera</span><i id="pbar"></i></div>
+    <button id="flip" class="pill" aria-label="Switch camera">🔄</button>
+    <button id="snd" class="pill" aria-label="Sound">🔊</button>
+  </div>
+  <div id="pop" aria-hidden="true"></div>
+  <div id="card" role="status"></div>
+  <div id="tray"></div>
+  <div id="chips"></div>
+</div>
+
+<div id="modal" hidden>
+  <img id="mimg" alt="Your Dorothea moment">
+  <div><button id="share">Share</button><button id="save">Save</button><button id="close">Close</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const FACT='🎄 Dorothea ’26 · Thursday, 17th December 2026 · 6:30 PM · E1 Hall';
+const G={
+  hug:{e:'🤗',n:'Hug',b:'Love is the first gift. A warm hug can carry someone through a hard week. Hug your batchmates like family.'},
+  shake:{e:'🤝',n:'Handshake',b:'Friendship begins with one handshake. Across faculties, batches and beliefs, we are one campus family.'},
+  pray:{e:'🙏',n:'Prayer',b:'Faith lifts us when exams feel heavy. Pray, hope, and trust that your effort will bear fruit.'},
+  smile:{e:'😊',n:'Smile',b:'A smile costs nothing and can change someone’s whole day. Be kind in the canteen, the hostel and the lecture hall.'},
+  thumb:{e:'👍',n:'Thumbs up',b:'You’ve got this! Failing a paper is not failing at life. Get up, learn, try again.'}
+};
+for(const k in G){const g=G[k];g.c=0;g.m=0;g.cd=0;
+  $('chips').insertAdjacentHTML('beforeend','<div class="chip pill" id="c-'+k+'"><span>'+g.e+'</span><b>0</b><small>'+g.n+'</small></div>')}
+
+/* ---------- state ---------- */
+const v=$('v'),ov=$('ov'),ctx=ov.getContext('2d');
+let VW=640,VH=480,W=0,H=0,mirror=true,facing='user',stream=null,hand,pose,face,running=false,muted=false,ac=null;
+const R={hand:[],pose:[],face:[],bs:[],th:0,tp:0,tf:0},SEQ=['hand','pose','hand','face'],lt={hand:0,pose:0,face:0};
+let si=0,prev=performance.now(),parts=[],mem=[],toastT=0;
+
+/* ---------- camera + models ---------- */
+async function cam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});
+  v.srcObject=stream;await v.play();
+  mirror=facing==='user';v.style.transform=mirror?'scaleX(-1)':'none';
+  R.hand=[];R.pose=[];R.face=[];R.bs=[];
+}
+async function loadModels(){
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const T=await import(base+'/vision_bundle.mjs');
+  const fs=await T.FilesetResolver.forVisionTasks(base+'/wasm');
+  const store='https://storage.googleapis.com/mediapipe-models/';
+  const mk=async(C,path,o)=>{
+    const opt=d=>Object.assign({baseOptions:Object.assign({modelAssetPath:store+path},d?{delegate:'GPU'}:{}),runningMode:'VIDEO'},o);
+    try{return await C.createFromOptions(fs,opt(true))}catch(e){return await C.createFromOptions(fs,opt(false))}
+  };
+  [hand,pose,face]=await Promise.all([
+    mk(T.HandLandmarker,'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',{numHands:4}),
+    mk(T.PoseLandmarker,'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',{numPoses:2}),
+    mk(T.FaceLandmarker,'face_landmarker/face_landmarker/float16/1/face_landmarker.task',{numFaces:2,outputFaceBlendshapes:true})
+  ]);
+}
+const stamp=k=>{const t=Math.max(lt[k]+1,Math.round(performance.now()));lt[k]=t;return t};
+function runModel(now){
+  const k=SEQ[si++%SEQ.length];
+  try{
+    if(k==='hand'){R.hand=hand.detectForVideo(v,stamp(k)).landmarks||[];R.th=now}
+    else if(k==='pose'){R.pose=pose.detectForVideo(v,stamp(k)).landmarks||[];R.tp=now}
+    else{const r=face.detectForVideo(v,stamp(k));R.face=r.faceLandmarks||[];R.bs=r.faceBlendshapes||[];R.tf=now}
+  }catch(e){}
+  if(now-R.th>700)R.hand=[];if(now-R.tp>900)R.pose=[];if(now-R.tf>900){R.face=[];R.bs=[]}
+}
+
+/* ---------- gesture rules ---------- */
+const P=l=>({x:l.x*VW,y:l.y*VH,v:l.visibility==null?1:l.visibility});
+const D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function hug(){
+  const ps=R.pose.map(p=>p.map(P));
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+    const a=ps[i],b=ps[j];
+    if([11,12].some(k=>a[k].v<.4||b[k].v<.4))continue;
+    const ca=mid(a[11],a[12]),cb=mid(b[11],b[12]),sw=(D2(a[11],a[12])+D2(b[11],b[12]))/2;
+    if(D2(ca,cb)/sw>=1.5)continue;
+    let s=.5;
+    const inT=(w,c)=>w.v>.3&&Math.abs(w.x-c.x)<sw*1.1&&w.y>c.y-sw*.4&&w.y<c.y+sw*2.4;
+    const n=[a[15],a[16]].filter(w=>inT(w,cb)).length+[b[15],b[16]].filter(w=>inT(w,ca)).length;
+    s+=n>=2?.4:n===1?.3:0;
+    if(R.face.length>1){
+      const f=R.face.map(l=>({c:P(l[1]),w:D2(P(l[234]),P(l[454]))}));
+      if(D2(f[0].c,f[1].c)/((f[0].w+f[1].w)/2)<1.6)s+=.2;
+    }
+    if(s>=.8)return true;
+  }
+  return false;
+}
+const thumbUp=a=>{const sz=D2(a[0],a[9]);
+  return [[8,6],[12,10],[16,14],[20,18]].every(([t,p])=>D2(a[t],a[0])<D2(a[p],a[0])*1.1)&&a[4].y<a[2].y-.5*sz&&D2(a[4],a[0])>.9*sz};
+function hands(){
+  const Hs=R.hand.map(h=>h.map(P));let shake=false,pray=false;
+  const pc=h=>({x:(h[0].x+h[5].x+h[9].x+h[13].x+h[17].x)/5,y:(h[0].y+h[5].y+h[9].y+h[13].y+h[17].y)/5});
+  for(let i=0;i<Hs.length;i++)for(let j=i+1;j<Hs.length;j++){
+    const a=Hs[i],b=Hs[j],sz=(D2(a[0],a[9])+D2(b[0],b[9]))/2,d=D2(pc(a),pc(b))/sz;
+    const va={x:a[9].x-a[0].x,y:a[9].y-a[0].y},vb={x:b[9].x-b[0].x,y:b[9].y-b[0].y},la=Math.hypot(va.x,va.y),lb=Math.hypot(vb.x,vb.y);
+    const cos=(va.x*vb.x+va.y*vb.y)/(la*lb);
+    if(d<.9&&cos>.6&&va.y<-.6*la&&vb.y<-.6*lb)pray=true;
+    else if(d<1.25&&cos<-.35)shake=true;
+  }
+  return{shake,pray,thumb:!shake&&!pray&&Hs.some(thumbUp)};
+}
+const smiling=()=>R.bs.some(b=>{const c={};b.categories.forEach(x=>c[x.categoryName]=x.score);return(c.mouthSmileLeft+c.mouthSmileRight)/2>.55});
+
+/* ---------- meters, reactions ---------- */
+function update(dt){
+  const h=hands(),det={hug:hug(),shake:h.shake,pray:h.pray,thumb:h.thumb,smile:smiling()};
+  let top=null;
+  for(const k in G){
+    const g=G[k];g.cd-=dt;g.m=det[k]?Math.min(1.5,g.m+dt):Math.max(0,g.m-dt*1.5);
+    if(g.m>=.9&&g.cd<=0){fire(k);g.cd=6;g.m=0}
+    if(g.m>.15&&(!top||g.m>G[top].m))top=k;
+  }
+  $('ptxt').textContent=top?G[top].e+' '+G[top].n+'…':'Show something kind to the camera';
+  $('pbar').style.width=top?Math.min(100,G[top].m/.9*100)+'%':'0';
+}
+function fire(k){
+  const g=G[k];g.c++;
+  const c=$('c-'+k);c.querySelector('b').textContent=g.c;c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),600);
+  const p=$('pop');p.textContent=g.e;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');
+  for(let i=0;i<34;i++)parts.push({x:W/2,y:H*.38,vx:(Math.random()-.5)*520,vy:-Math.random()*520-120,l:1.8,e:i%3?g.e:'✨',s:18+Math.random()*18});
+  chime();navigator.vibrate&&navigator.vibrate(k==='hug'?[40,30,80]:40);
+  const card=$('card');card.innerHTML='<b>'+g.e+' '+g.n+'</b>'+g.b+'<div class="f">'+FACT+'</div>';card.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>card.classList.remove('on'),6500);
+  snapshot(g);
+}
+
+/* ---------- overlay drawing ---------- */
+function sc(l){const s=Math.max(W/VW,H/VH),x=(W-VW*s)/2+l.x*VW*s;return{x:mirror?W-x:x,y:(H-VH*s)/2+l.y*VH*s}}
+function draw(dt){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,198,107,.8)';
+  const dotp=(l,r)=>{const p=sc(l);ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.3);ctx.fill()};
+  R.hand.forEach(h=>h.forEach(l=>dotp(l,3)));
+  R.pose.forEach(p=>[11,12,15,16].forEach(i=>dotp(p[i],5)));
+  parts=parts.filter(p=>(p.l-=dt)>0);
+  parts.forEach(p=>{p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=Math.min(1,p.l);ctx.font=p.s+'px serif';ctx.fillText(p.e,p.x,p.y)});
+  ctx.globalAlpha=1;
+}
+function loop(){
+  if(!running)return;requestAnimationFrame(loop);
+  const now=performance.now(),dt=Math.min(.1,(now-prev)/1000);prev=now;
+  if(v.readyState<2)return;
+  VW=v.videoWidth;VH=v.videoHeight;
+  runModel(now);update(dt);draw(dt);
+}
+function resize(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);ov.width=W*d;ov.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.textAlign='center';ctx.textBaseline='middle'}
+addEventListener('resize',resize);resize();
+
+/* ---------- keepsake photos ---------- */
+function snapshot(g){
+  const c=document.createElement('canvas');c.width=VW;c.height=VH;const x=c.getContext('2d');
+  if(mirror){x.translate(VW,0);x.scale(-1,1)}x.drawImage(v,0,0,VW,VH);x.setTransform(1,0,0,1,0,0);
+  const h=VH*.14,gr=x.createLinearGradient(0,VH-h*1.5,0,VH);gr.addColorStop(0,'rgba(20,4,8,0)');gr.addColorStop(1,'rgba(20,4,8,.88)');
+  x.fillStyle=gr;x.fillRect(0,VH-h*1.5,VW,h*1.5);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffc66b';
+  let f=h*.42;do{x.font='bold '+f+'px Dorothea,Georgia,serif';f-=2}while(x.measureText('Dorothea ’26 · '+g.n).width>VW*.9&&f>12);
+  x.fillText('Dorothea ’26 · '+g.n,VW/2,VH-h*.62);
+  x.fillStyle='#f7e3b5';x.font='italic '+h*.2+'px Georgia,serif';x.fillText('17th December 2026 · E1 Hall · Uva Wellassa University',VW/2,VH-h*.22);
+  c.toBlob(b=>{if(!b)return;mem.unshift({b,u:URL.createObjectURL(b),n:g.n});if(mem.length>12)URL.revokeObjectURL(mem.pop().u);tray()},'image/jpeg',.9);
+}
+function tray(){
+  $('tray').innerHTML=mem.map((m,i)=>'<img src="'+m.u+'" data-i="'+i+'" alt="Moment: '+m.n+'" tabindex="0">').join('');
+}
+let cur=null;
+$('tray').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;cur=mem[i];$('mimg').src=cur.u;$('modal').hidden=false};
+$('close').onclick=()=>$('modal').hidden=true;
+function save(){const a=document.createElement('a');a.href=cur.u;a.download='dorothea-26-'+cur.n.toLowerCase().replace(/\s+/g,'-')+'.jpg';a.click()}
+$('save').onclick=save;
+$('share').onclick=async()=>{
+  const f=new File([cur.b],'dorothea-26.jpg',{type:'image/jpeg'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Dorothea ’26'});return}}catch(e){if(e.name==='AbortError')return}
+  save();
+};
+
+/* ---------- sound ---------- */
+function bell(f,t,d){
+  const g=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();
+  a.frequency.value=f;b.frequency.value=f*2.76;a.connect(g);b.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);
+  a.start(t);b.start(t);a.stop(t+d+.7);b.stop(t+d+.7);
+}
+function chime(){if(!ac||muted)return;try{[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,ac.currentTime+i*.09,.15))}catch(e){}}
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊'};
+
+/* ---------- start ---------- */
+$('flip').onclick=async()=>{facing=facing==='user'?'environment':'user';try{await cam()}catch(e){}};
+$('go').onclick=async()=>{
+  const go=$('go'),msg=$('msg');go.disabled=true;
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  msg.textContent='Starting the camera…';
+  try{await cam()}catch(e){msg.textContent='The camera is blocked or busy. Allow camera access, close other apps using the camera, and open this page in Chrome or Safari (not inside WhatsApp or Facebook).';go.disabled=false;return}
+  msg.textContent='Loading the recognition models (about 15 MB the first time)…';
+  try{if(document.fonts)document.fonts.load('bold 40px Dorothea').catch(()=>{});await loadModels()}
+  catch(e){console.warn(e);msg.textContent='Could not load the recognition models. Check your internet connection and try again.';go.disabled=false;return}
+  $('intro').hidden=true;$('ui').hidden=false;running=true;prev=performance.now();requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
