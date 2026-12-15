@@ -31,7 +31,9 @@ background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-
 #top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:auto}
 .pill{background:rgba(20,4,8,.78);border:1px solid rgba(255,198,107,.5);border-radius:30px}
 #top a,#top button{width:44px;height:44px;display:grid;place-items:center;text-decoration:none;font-size:18px}
-#prog{flex:1;padding:8px 16px;font-size:14px;text-align:center;position:relative;overflow:hidden}
+#prog{flex:1;min-height:44px;padding:6px 14px;font-size:13px;line-height:1.25;text-align:center;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#ppl{height:44px;padding:0 12px;display:grid;place-items:center;font-size:14px;white-space:nowrap}
+#rule{font-size:15px;color:var(--gold);margin:-8px 0 22px;max-width:300px}
 #prog i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
 #pop{position:absolute;top:38%;left:50%;font-size:min(34vw,170px);transform:translate(-50%,-50%) scale(0);opacity:0;line-height:1}
 #pop.on{animation:pop 1.4s ease-out}
@@ -42,16 +44,18 @@ background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-
 #card b{display:block;color:var(--gold);font-size:20px;margin-bottom:4px}
 #card .f{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,198,107,.35);font-size:13px;color:var(--gold)}
 #tray{position:absolute;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:0 12px;overflow-x:auto;pointer-events:auto}
-#tray img{height:58px;width:58px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);flex:none;cursor:pointer}
+#tray img{height:58px;width:58px;object-fit:cover;object-position:50% 40%;border-radius:10px;border:2px solid var(--gold);flex:none;cursor:pointer}
 #chips{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:0 12px;justify-content:center;flex-wrap:wrap}
 .chip{padding:7px 12px;font-size:13px;display:flex;gap:6px;align-items:center;transition:transform .2s,background .2s}
 .chip b{color:var(--gold)}
 .chip.hit{transform:scale(1.15);background:rgba(120,30,40,.9)}
 #modal{position:fixed;inset:0;z-index:20;background:rgba(5,6,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
-#modal img{max-width:92vw;max-height:68vh;border-radius:14px;border:2px solid var(--gold)}
-#modal div{display:flex;gap:12px}
+#modal img{max-width:92vw;max-height:50vh;border-radius:14px;border:2px solid var(--gold)}
+#modal div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #modal button{padding:12px 24px;border-radius:30px;border:1px solid rgba(255,198,107,.6);background:none}
 #modal #share{background:var(--gold);color:#2a0a0a;font-weight:bold;border:0}
+#mcap{max-width:92vw;max-height:16vh;overflow:auto;white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.4;text-align:left;background:rgba(40,6,14,.8);border:1px solid rgba(255,198,107,.35);border-radius:10px;padding:10px 12px}
+#mnote{font-size:13px;color:var(--gold);min-height:1.2em;text-align:center;max-width:92vw}
 </style>
 </head>
 <body>
@@ -61,13 +65,15 @@ background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-
 <div id="intro">
   <a id="back" href="index.html">← Event page</a>
   <h1>Dorothea Moments</h1>
-  <p class="sub">Show your camera something kind</p>
+  <p class="sub">Moments are made together</p>
   <ul>
-    <li>🤗 Hug a friend</li>
-    <li>🤝 Shake hands</li>
-    <li>🙏 Join your hands in prayer</li>
-    <li>😊 Smile &nbsp;·&nbsp; 👍 Thumbs up</li>
+    <li>🤗 Group hug</li>
+    <li>🤝 Handshakes all around</li>
+    <li>😊 Everyone smiling &nbsp;·&nbsp; 👍 Everyone thumbs up</li>
+    <li>✌️ Everyone shows two fingers</li>
+    <li>🙏 Pray together</li>
   </ul>
+  <p id="rule">Bring at least one friend. Everyone in view has to join in.</p>
   <button id="go">Start</button>
   <p id="msg" role="status"></p>
   <p id="priv">Everything is recognised on your phone. Photos stay on your device until you choose to share them.</p>
@@ -76,7 +82,8 @@ background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-
 <div id="ui" hidden>
   <div id="top">
     <a class="pill" href="index.html" aria-label="Back to event page">←</a>
-    <div id="prog" class="pill"><span id="ptxt">Show something kind to the camera</span><i id="pbar"></i></div>
+    <div id="ppl" class="pill">👥 0</div>
+    <div id="prog" class="pill"><span id="ptxt">Get together and show the camera something kind</span><i id="pbar"></i></div>
     <button id="flip" class="pill" aria-label="Switch camera">🔄</button>
     <button id="snd" class="pill" aria-label="Sound">🔊</button>
   </div>
@@ -87,22 +94,29 @@ background:radial-gradient(ellipse at 50% 18%,#3a2a12 0,transparent 40%),radial-
 </div>
 
 <div id="modal" hidden>
-  <img id="mimg" alt="Your Dorothea moment">
-  <div><button id="share">Share</button><button id="save">Save</button><button id="close">Close</button></div>
+  <img id="mimg" alt="Your framed Dorothea moment">
+  <pre id="mcap"></pre>
+  <p id="mnote" role="status"></p>
+  <div><button id="share">Share</button><button id="copy">Copy caption</button><button id="save">Save</button><button id="close">Close</button></div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const FACT='🎄 Dorothea ’26 · Thursday, 17th December 2026 · 6:30 PM · E1 Hall';
 const G={
-  hug:{e:'🤗',n:'Hug',b:'Love is the first gift. A warm hug can carry someone through a hard week. Hug your batchmates like family.'},
-  shake:{e:'🤝',n:'Handshake',b:'Friendship begins with one handshake. Across faculties, batches and beliefs, we are one campus family.'},
-  pray:{e:'🙏',n:'Prayer',b:'Faith lifts us when exams feel heavy. Pray, hope, and trust that your effort will bear fruit.'},
-  smile:{e:'😊',n:'Smile',b:'A smile costs nothing and can change someone’s whole day. Be kind in the canteen, the hostel and the lecture hall.'},
-  thumb:{e:'👍',n:'Thumbs up',b:'You’ve got this! Failing a paper is not failing at life. Get up, learn, try again.'}
+  hug:{e:'🤗',n:'Group hug',b:'Love is the first gift. When we hold each other close, no one walks alone. Hold your batchmates like family.'},
+  shake:{e:'🤝',n:'Handshakes',b:'Friendship begins with one handshake. Across faculties, batches and beliefs, we are one campus family.'},
+  pray:{e:'🙏',n:'Prayer together',b:'Faith is stronger when it is shared. Pray for one another, hope together, and trust that your effort will bear fruit.'},
+  smile:{e:'😊',n:'Joy together',b:'A shared smile is the shortest road between two hearts. Be kind in the canteen, the hostel and the lecture hall.'},
+  thumb:{e:'👍',n:'Thumbs up',b:'We’ve got this, together! Failing a paper is not failing at life. Lift each other up, then try again.'},
+  peace:{e:'✌️',n:'Peace',b:'Peace grows where people make room for each other. Two fingers, one campus family.'}
 };
+const TAGLINE={hug:'Love is the first gift',shake:'Friendship begins with a handshake',pray:'Faith is stronger when it is shared',smile:'A shared smile joins two hearts',thumb:'Together, we’ve got this',peace:'One campus family'};
+for(const k in TAGLINE){G[k].t=TAGLINE[k];G[k].k=k}
 for(const k in G){const g=G[k];g.c=0;g.m=0;g.cd=0;
   $('chips').insertAdjacentHTML('beforeend','<div class="chip pill" id="c-'+k+'"><span>'+g.e+'</span><b>0</b><small>'+g.n+'</small></div>')}
+
+$('chips').insertAdjacentHTML('beforeend','<div class="chip pill"><span>👥</span><b id="best">0</b><small>Biggest group</small></div>');
 
 /* ---------- state ---------- */
 const v=$('v'),ov=$('ov'),ctx=ov.getContext('2d');
@@ -128,9 +142,9 @@ async function loadModels(){
     try{return await C.createFromOptions(fs,opt(true))}catch(e){return await C.createFromOptions(fs,opt(false))}
   };
   [hand,pose,face]=await Promise.all([
-    mk(T.HandLandmarker,'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',{numHands:4}),
-    mk(T.PoseLandmarker,'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',{numPoses:2}),
-    mk(T.FaceLandmarker,'face_landmarker/face_landmarker/float16/1/face_landmarker.task',{numFaces:2,outputFaceBlendshapes:true})
+    mk(T.HandLandmarker,'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',{numHands:8}),
+    mk(T.PoseLandmarker,'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',{numPoses:4}),
+    mk(T.FaceLandmarker,'face_landmarker/face_landmarker/float16/1/face_landmarker.task',{numFaces:5,outputFaceBlendshapes:true})
   ]);
 }
 const stamp=k=>{const t=Math.max(lt[k]+1,Math.round(performance.now()));lt[k]=t;return t};
@@ -144,71 +158,98 @@ function runModel(now){
   if(now-R.th>700)R.hand=[];if(now-R.tp>900)R.pose=[];if(now-R.tf>900){R.face=[];R.bs=[]}
 }
 
-/* ---------- gesture rules ---------- */
+/* ---------- gesture rules: every one needs 2+ people, and everyone in view must join ---------- */
 const P=l=>({x:l.x*VW,y:l.y*VH,v:l.visibility==null?1:l.visibility});
 const D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-function hug(){
-  const ps=R.pose.map(p=>p.map(P));
-  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
-    const a=ps[i],b=ps[j];
-    if([11,12].some(k=>a[k].v<.4||b[k].v<.4))continue;
-    const ca=mid(a[11],a[12]),cb=mid(b[11],b[12]),sw=(D2(a[11],a[12])+D2(b[11],b[12]))/2;
-    if(D2(ca,cb)/sw>=1.5)continue;
-    let s=.5;
-    const inT=(w,c)=>w.v>.3&&Math.abs(w.x-c.x)<sw*1.1&&w.y>c.y-sw*.4&&w.y<c.y+sw*2.4;
-    const n=[a[15],a[16]].filter(w=>inT(w,cb)).length+[b[15],b[16]].filter(w=>inT(w,ca)).length;
-    s+=n>=2?.4:n===1?.3:0;
-    if(R.face.length>1){
-      const f=R.face.map(l=>({c:P(l[1]),w:D2(P(l[234]),P(l[454]))}));
-      if(D2(f[0].c,f[1].c)/((f[0].w+f[1].w)/2)<1.6)s+=.2;
-    }
-    if(s>=.8)return true;
-  }
-  return false;
+const pc=h=>({x:(h[0].x+h[5].x+h[9].x+h[13].x+h[17].x)/5,y:(h[0].y+h[5].y+h[9].y+h[13].y+h[17].y)/5});
+const ext=(a,t,p)=>D2(a[t],a[0])>D2(a[p],a[0])*1.1,fold=(a,t,p)=>D2(a[t],a[0])<D2(a[p],a[0])*1.1;
+const curled=a=>fold(a,8,6)&&fold(a,12,10)&&fold(a,16,14)&&fold(a,20,18);
+const thumbUp=a=>{const sz=D2(a[0],a[9]);return curled(a)&&a[4].y<a[2].y-.5*sz&&D2(a[4],a[0])>.9*sz};
+const victory=a=>ext(a,8,6)&&ext(a,12,10)&&fold(a,16,14)&&fold(a,20,18)&&D2(a[8],a[12])>.25*D2(a[0],a[9]);
+let PPL=[],WHO,BEST=0;
+
+function people(){
+  if(R.face.length)return R.face.map(l=>{const n=P(l[1]);return{x:n.x,y:n.y,w:D2(P(l[234]),P(l[454]))}});
+  return R.pose.map(p=>{const a=p.map(P);return{x:a[0].x,y:a[0].y,w:Math.max(20,D2(a[11],a[12])*.5)}});
 }
-const thumbUp=a=>{const sz=D2(a[0],a[9]);
-  return [[8,6],[12,10],[16,14],[20,18]].every(([t,p])=>D2(a[t],a[0])<D2(a[p],a[0])*1.1)&&a[4].y<a[2].y-.5*sz&&D2(a[4],a[0])>.9*sz};
-function hands(){
-  const Hs=R.hand.map(h=>h.map(P));let shake=false,pray=false;
-  const pc=h=>({x:(h[0].x+h[5].x+h[9].x+h[13].x+h[17].x)/5,y:(h[0].y+h[5].y+h[9].y+h[13].y+h[17].y)/5});
+function own(pt){let b=-1,bd=1e9;PPL.forEach((q,i)=>{const d=D2(pt,q)/q.w;if(d<bd){bd=d;b=i}});return bd<7?b:-1}
+
+function hugEval(n){
+  const ps=R.pose.map(p=>p.map(P)),no={ok:false,have:0,need:n,who:null};
+  const info=ps.map(a=>({ok:a[11].v>=.4&&a[12].v>=.4,c:mid(a[11],a[12]),sw:D2(a[11],a[12])}));
+  const idx=ps.map((_,i)=>i).filter(i=>info[i].ok);
+  if(idx.length<2)return no;
+  const par=ps.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
+  idx.forEach(i=>idx.forEach(j=>{if(i<j&&D2(info[i].c,info[j].c)/((info[i].sw+info[j].sw)/2)<1.5)par[find(i)]=find(j)}));
+  const cnt={};idx.forEach(i=>{const r=find(i);cnt[r]=(cnt[r]||0)+1});
+  const root=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],grp=idx.filter(i=>find(i)==root),m=grp.length;
+  let arms=0;
+  grp.forEach(i=>grp.forEach(j=>{if(i===j)return;const c=info[j];[ps[i][15],ps[i][16]].forEach(w=>{
+    if(w.v>.3&&Math.abs(w.x-c.c.x)<c.sw*1.1&&w.y>c.c.y-c.sw*.4&&w.y<c.c.y+c.sw*2.4)arms++})}));
+  const ff=R.face.map(l=>({c:P(l[1]),w:D2(P(l[234]),P(l[454]))}));
+  const tight=ff.length>=2&&ff.every((a,i)=>ff.some((b,j)=>i!==j&&D2(a.c,b.c)/((a.w+b.w)/2)<1.8));
+  return{ok:m>=2&&m>=idx.length&&(arms>=m||(tight&&arms>=1)),have:m,need:n,who:null};
+}
+function evalAll(n){
+  const Hs=R.hand.map(h=>h.map(P)),ow=Hs.map(h=>own(pc(h)));
+  const Sh=new Set(),Pr=new Set(),T=new Set(),V=new Set(),Sm=new Set(),used=new Set();
   for(let i=0;i<Hs.length;i++)for(let j=i+1;j<Hs.length;j++){
     const a=Hs[i],b=Hs[j],sz=(D2(a[0],a[9])+D2(b[0],b[9]))/2,d=D2(pc(a),pc(b))/sz;
     const va={x:a[9].x-a[0].x,y:a[9].y-a[0].y},vb={x:b[9].x-b[0].x,y:b[9].y-b[0].y},la=Math.hypot(va.x,va.y),lb=Math.hypot(vb.x,vb.y);
     const cos=(va.x*vb.x+va.y*vb.y)/(la*lb);
-    if(d<.9&&cos>.6&&va.y<-.6*la&&vb.y<-.6*lb)pray=true;
-    else if(d<1.25&&cos<-.35)shake=true;
+    if(d<.9&&cos>.6&&va.y<-.6*la&&vb.y<-.6*lb){used.add(i);used.add(j);if(ow[i]>=0&&ow[i]===ow[j])Pr.add(ow[i])}
+    else if(d<1.25&&cos<-.35){used.add(i);used.add(j);if(ow[i]>=0&&ow[j]>=0&&ow[i]!==ow[j]){Sh.add(ow[i]);Sh.add(ow[j])}}
   }
-  return{shake,pray,thumb:!shake&&!pray&&Hs.some(thumbUp)};
+  Hs.forEach((h,i)=>{if(used.has(i)||ow[i]<0)return;if(thumbUp(h))T.add(ow[i]);else if(victory(h))V.add(ow[i])});
+  R.bs.forEach((b,i)=>{const c={};b.categories.forEach(x=>c[x.categoryName]=x.score);if((c.mouthSmileLeft+c.mouthSmileRight)/2>.5)Sm.add(i)});
+  const mk=S=>({who:S,have:S.size,need:n,ok:S.size>=n});
+  return{hug:hugEval(n),shake:mk(Sh),pray:mk(Pr),smile:mk(Sm),thumb:mk(T),peace:mk(V)};
 }
-const smiling=()=>R.bs.some(b=>{const c={};b.categories.forEach(x=>c[x.categoryName]=x.score);return(c.mouthSmileLeft+c.mouthSmileRight)/2>.55});
 
 /* ---------- meters, reactions ---------- */
 function update(dt){
-  const h=hands(),det={hug:hug(),shake:h.shake,pray:h.pray,thumb:h.thumb,smile:smiling()};
-  let top=null;
+  PPL=people();
+  const n=Math.max(R.face.length,R.pose.length);BEST=Math.max(BEST,n);
+  $('ppl').textContent='👥 '+n;$('best').textContent=BEST;
+  const det=n>=2?evalAll(n):null;
+  let top=null,part=null;
   for(const k in G){
-    const g=G[k];g.cd-=dt;g.m=det[k]?Math.min(1.5,g.m+dt):Math.max(0,g.m-dt*1.5);
-    if(g.m>=.9&&g.cd<=0){fire(k);g.cd=6;g.m=0}
+    const g=G[k],ok=det&&det[k].ok;g.cd-=dt;
+    g.m=ok?Math.min(1.5,g.m+dt):Math.max(0,g.m-dt*1.5);
+    if(g.m>=1&&g.cd<=0){fire(k,n);g.cd=6;g.m=0}
     if(g.m>.15&&(!top||g.m>G[top].m))top=k;
+    if(det&&!ok&&det[k].have>0&&(!part||det[k].have/det[k].need>det[part].have/det[part].need))part=k;
   }
-  $('ptxt').textContent=top?G[top].e+' '+G[top].n+'…':'Show something kind to the camera';
-  $('pbar').style.width=top?Math.min(100,G[top].m/.9*100)+'%':'0';
+  const key=top||part;let txt,bar=0;
+  if(n<2)txt='👥 Bring a friend! Moments need at least two people.';
+  else if(top){txt=G[top].e+' '+G[top].n+'… hold it!';bar=Math.min(100,G[top].m*100)}
+  else if(part)txt=G[part].e+' '+G[part].n+': '+det[part].have+' of '+det[part].need+'. Everyone join in!';
+  else txt='Get together and show the camera something kind';
+  $('ptxt').textContent=txt;$('pbar').style.width=bar+'%';
+  WHO=(det&&key)?det[key].who:undefined;
 }
-function fire(k){
+function fire(k,n){
   const g=G[k];g.c++;
   const c=$('c-'+k);c.querySelector('b').textContent=g.c;c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),600);
   const p=$('pop');p.textContent=g.e;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');
   for(let i=0;i<34;i++)parts.push({x:W/2,y:H*.38,vx:(Math.random()-.5)*520,vy:-Math.random()*520-120,l:1.8,e:i%3?g.e:'✨',s:18+Math.random()*18});
   chime();navigator.vibrate&&navigator.vibrate(k==='hug'?[40,30,80]:40);
-  const card=$('card');card.innerHTML='<b>'+g.e+' '+g.n+'</b>'+g.b+'<div class="f">'+FACT+'</div>';card.classList.add('on');
+  const card=$('card');card.innerHTML='<b>'+g.e+' '+g.n+' · '+n+' together</b>'+g.b+'<div class="f">'+FACT+'</div>';card.classList.add('on');
   clearTimeout(toastT);toastT=setTimeout(()=>card.classList.remove('on'),6500);
-  snapshot(g);
+  snapshot(g,n);
 }
 
 /* ---------- overlay drawing ---------- */
 function sc(l){const s=Math.max(W/VW,H/VH),x=(W-VW*s)/2+l.x*VW*s;return{x:mirror?W-x:x,y:(H-VH*s)/2+l.y*VH*s}}
 function draw(dt){
-  ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,198,107,.8)';
+  ctx.clearRect(0,0,W,H);
+  const sk=Math.max(W/VW,H/VH);
+  PPL.forEach((q,i)=>{
+    const p=sc({x:q.x/VW,y:q.y/VH}),on=WHO===null||(WHO&&WHO.has(i));
+    ctx.beginPath();ctx.arc(p.x,p.y,Math.max(22,q.w*sk*.8),0,6.3);
+    ctx.lineWidth=on?4:2;ctx.strokeStyle=on?'rgba(255,198,107,.95)':'rgba(255,255,255,.35)';ctx.setLineDash(on?[]:[6,6]);ctx.stroke();
+  });
+  ctx.setLineDash([]);ctx.fillStyle='rgba(255,198,107,.8)';
   const dotp=(l,r)=>{const p=sc(l);ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.3);ctx.fill()};
   R.hand.forEach(h=>h.forEach(l=>dotp(l,3)));
   R.pose.forEach(p=>[11,12,15,16].forEach(i=>dotp(p[i],5)));
@@ -226,29 +267,87 @@ function loop(){
 function resize(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);ov.width=W*d;ov.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.textAlign='center';ctx.textBaseline='middle'}
 addEventListener('resize',resize);resize();
 
-/* ---------- keepsake photos ---------- */
-function snapshot(g){
-  const c=document.createElement('canvas');c.width=VW;c.height=VH;const x=c.getContext('2d');
-  if(mirror){x.translate(VW,0);x.scale(-1,1)}x.drawImage(v,0,0,VW,VH);x.setTransform(1,0,0,1,0,0);
-  const h=VH*.14,gr=x.createLinearGradient(0,VH-h*1.5,0,VH);gr.addColorStop(0,'rgba(20,4,8,0)');gr.addColorStop(1,'rgba(20,4,8,.88)');
-  x.fillStyle=gr;x.fillRect(0,VH-h*1.5,VW,h*1.5);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffc66b';
-  let f=h*.42;do{x.font='bold '+f+'px Dorothea,Georgia,serif';f-=2}while(x.measureText('Dorothea ’26 · '+g.n).width>VW*.9&&f>12);
-  x.fillText('Dorothea ’26 · '+g.n,VW/2,VH-h*.62);
-  x.fillStyle='#f7e3b5';x.font='italic '+h*.2+'px Georgia,serif';x.fillText('17th December 2026 · E1 Hall · Uva Wellassa University',VW/2,VH-h*.22);
-  c.toBlob(b=>{if(!b)return;mem.unshift({b,u:URL.createObjectURL(b),n:g.n});if(mem.length>12)URL.revokeObjectURL(mem.pop().u);tray()},'image/jpeg',.9);
+/* ---------- keepsake photos: Dorothea ’26 frame ---------- */
+const TAGS=['#Dorothea2026','#uwu','#uwu_csm','#TheGiftBeyondTheChristmasStar'];
+const CAPS={
+  hug:['No one walks alone. Love is the first gift, so hold your people close.','A hug says what words cannot. Love is the first gift of Christmas.','Warm hearts, tight arms, one campus family.'],
+  shake:['Every friendship begins with a handshake. Across faculties, batches and beliefs, we are one campus family.','Friends are the gift that keeps on giving. Reach out your hand today.','Hands joined, hearts open. This is what Christmas looks like on campus.'],
+  pray:['Faith is stronger when it is shared. Praying for one another, hoping together.','Hands joined in prayer, hearts joined in hope.','We pray, we hope, we trust, and we do it together.'],
+  smile:['A shared smile is the shortest road between two hearts.','Joy is better when it is shared. Be the reason someone smiles today.','Smiles all around, the best Christmas decoration there is.'],
+  thumb:['We’ve got this, together! Lift each other up, then try again.','Behind every great semester is a friend who said “you can do it”.','Thumbs up for the people who cheer us on.'],
+  peace:['Peace grows where people make room for each other. One campus family.','Two fingers, one wish: peace on campus and in every heart.','Peace, love and friendship, the best Christmas gifts.']
+};
+function captionFor(g,n){
+  const a=CAPS[g.k];
+  return g.e+' '+g.n+' · '+n+' together at Dorothea ’26\n'+a[Math.floor(Math.random()*a.length)]+'\n\n'+TAGS.join(' ');
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function fitT(x,t,px,max,fam,st){let f=px+2;do{f-=2;x.font=(st||'')+f+'px '+fam}while(x.measureText(t).width>max&&f>14)}
+function snapshot(g,n){
+  const t=document.createElement('canvas');t.width=VW;t.height=VH;const tx=t.getContext('2d');
+  if(mirror){tx.translate(VW,0);tx.scale(-1,1)}tx.drawImage(v,0,0,VW,VH);
+  let fx=VW/2,fy=VH/2;
+  if(PPL.length){fx=PPL.reduce((a,q)=>a+q.x,0)/PPL.length;fy=PPL.reduce((a,q)=>a+q.y,0)/PPL.length;if(mirror)fx=VW-fx}
+  (document.fonts?document.fonts.load('bold 60px Dorothea').catch(()=>{}):Promise.resolve()).then(()=>drawCard(t,fx,fy,VW,VH,g,n));
+}
+function drawCard(t,fx,fy,VW,VH,g,n){
+  const CW=1080,CH=1350,c=document.createElement('canvas');c.width=CW;c.height=CH;
+  const x=c.getContext('2d'),GOLD='#ffc66b',CREAM='#f7e3b5',F='Dorothea,Georgia,serif',S='Georgia,serif';
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  let gr=x.createLinearGradient(0,0,0,CH);gr.addColorStop(0,'#0a0e27');gr.addColorStop(.35,'#2a0710');gr.addColorStop(1,'#4a0a12');x.fillStyle=gr;x.fillRect(0,0,CW,CH);
+  gr=x.createRadialGradient(CW/2,80,0,CW/2,80,480);gr.addColorStop(0,'rgba(255,198,107,.34)');gr.addColorStop(1,'rgba(255,198,107,0)');x.fillStyle=gr;x.fillRect(0,0,CW,520);
+  for(let i=0;i<30;i++){x.fillStyle='rgba(255,236,190,'+(.25+rnd()*.5)+')';x.beginPath();x.arc(30+rnd()*1020,20+rnd()*1310,1+rnd()*2.4,0,6.3);x.fill()}
+  /* thin gold frame */
+  rr(x,14,14,CW-28,CH-28,20);x.lineWidth=4;x.strokeStyle=GOLD;x.stroke();
+  /* a christmas star on each side of the title */
+  [120,CW-120].forEach(sx=>{
+    x.save();x.translate(sx,92);
+    gr=x.createRadialGradient(0,0,0,0,0,44);gr.addColorStop(0,'rgba(255,250,225,1)');gr.addColorStop(.4,'rgba(255,210,120,.55)');gr.addColorStop(1,'rgba(255,200,100,0)');x.fillStyle=gr;x.beginPath();x.arc(0,0,44,0,6.3);x.fill();
+    x.strokeStyle='#fff6d8';x.lineWidth=2.5;x.beginPath();x.moveTo(-34,0);x.lineTo(34,0);x.moveTo(0,-34);x.lineTo(0,34);x.stroke();x.restore();
+  });
+  x.textAlign='center';x.textBaseline='alphabetic';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=12;
+  x.fillStyle=GOLD;fitT(x,'Dorothea ’26',92,720,F,'bold ');x.fillText('Dorothea ’26',CW/2,116);x.shadowBlur=0;
+  x.fillStyle=CREAM;fitT(x,'The Gift Beyond the Christmas Star',30,760,S,'italic ');x.fillText('The Gift Beyond the Christmas Star',CW/2,160);
+  /* the photo takes most of the card */
+  const PX=36,PY=184,PW=1008,PH=1020;let sw,sh;
+  if(VW/VH>PW/PH){sh=VH;sw=sh*PW/PH}else{sw=VW;sh=sw*PH/PW}
+  const sx=Math.max(0,Math.min(VW-sw,fx-sw/2)),sy=Math.max(0,Math.min(VH-sh,fy+sh*.12-sh/2));
+  x.save();rr(x,PX,PY,PW,PH,20);x.clip();x.drawImage(t,sx,sy,sw,sh,PX,PY,PW,PH);x.restore();
+  rr(x,PX,PY,PW,PH,20);x.lineWidth=6;x.strokeStyle=GOLD;x.stroke();
+  /* badge: what they did */
+  x.beginPath();x.arc(PX+PW-68,PY+68,54,0,6.3);x.fillStyle='rgba(40,6,14,.88)';x.fill();x.lineWidth=4;x.strokeStyle=GOLD;x.stroke();
+  x.textBaseline='middle';x.font='60px serif';x.fillStyle='#fff';x.fillText(g.e,PX+PW-68,PY+71);
+  /* ribbon with the moment */
+  const bw=820,bh=84,bx=(CW-bw)/2,by=PY+PH-42;
+  gr=x.createLinearGradient(0,by,0,by+bh);gr.addColorStop(0,'#b3182b');gr.addColorStop(1,'#6e0b17');
+  rr(x,bx,by,bw,bh,14);x.fillStyle=gr;x.fill();x.lineWidth=4;x.strokeStyle=GOLD;x.stroke();
+  x.fillStyle=CREAM;const lab=g.e+' '+g.n+' · '+n+' together';fitT(x,lab,46,bw-60,F,'bold ');x.fillText(lab,CW/2,by+bh/2+3);
+  /* one line that fits the moment */
+  x.textBaseline='alphabetic';x.fillStyle=GOLD;fitT(x,g.t,38,900,S,'italic ');x.fillText(g.t,CW/2,by+bh+56);
+  c.toBlob(b=>{if(!b)return;mem.unshift({b,u:URL.createObjectURL(b),n:g.n,cap:captionFor(g,n)});if(mem.length>12)URL.revokeObjectURL(mem.pop().u);tray()},'image/jpeg',.92);
 }
 function tray(){
   $('tray').innerHTML=mem.map((m,i)=>'<img src="'+m.u+'" data-i="'+i+'" alt="Moment: '+m.n+'" tabindex="0">').join('');
 }
 let cur=null;
-$('tray').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;cur=mem[i];$('mimg').src=cur.u;$('modal').hidden=false};
+$('tray').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;cur=mem[i];$('mimg').src=cur.u;$('mcap').textContent=cur.cap;$('mnote').textContent='';$('modal').hidden=false};
 $('close').onclick=()=>$('modal').hidden=true;
 function save(){const a=document.createElement('a');a.href=cur.u;a.download='dorothea-26-'+cur.n.toLowerCase().replace(/\s+/g,'-')+'.jpg';a.click()}
-$('save').onclick=save;
+async function copyCap(){
+  try{await navigator.clipboard.writeText(cur.cap);return true}
+  catch(e){const ta=document.createElement('textarea');ta.value=cur.cap;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+$('copy').onclick=async()=>{$('mnote').textContent=(await copyCap())?'Caption copied. Paste it with your photo.':'Could not copy. Press and hold the caption to copy it.'};
+$('save').onclick=()=>{save();$('mnote').textContent='Saved. Tap “Copy caption” to paste the text and hashtags.'};
 $('share').onclick=async()=>{
-  const f=new File([cur.b],'dorothea-26.jpg',{type:'image/jpeg'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Dorothea ’26'});return}}catch(e){if(e.name==='AbortError')return}
-  save();
+  const f=new File([cur.b],'dorothea-26.jpg',{type:'image/jpeg'}),cp=copyCap();
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:'Dorothea ’26',text:cur.cap});
+      $('mnote').textContent=(await cp)?'Some apps skip the text. The caption is copied, so just paste it.':'';return;
+    }
+  }catch(e){if(e.name==='AbortError')return}
+  save();$('mnote').textContent=(await cp)?'Photo saved and caption copied. Paste it when you post.':'Photo saved.';
 };
 
 /* ---------- sound ---------- */

@@ -34,6 +34,12 @@ h1{font-size:clamp(40px,13vw,112px);line-height:1.05;text-shadow:0 4px 30px rgba
 .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn{display:inline-block;padding:15px 30px;border-radius:40px;font:inherit;font-size:17px;text-decoration:none;cursor:pointer;border:1px solid rgba(255,198,107,.6);background:none;color:var(--cream)}
 .btn.main{background:var(--gold);color:#2a0a0a;font-weight:bold;border:0;box-shadow:0 0 0 6px rgba(255,198,107,.18),0 10px 30px rgba(255,150,40,.35)}
+.btn.moments{display:flex;align-items:center;gap:12px;padding:10px 20px;text-align:left;border-color:rgba(255,198,107,.75);background:linear-gradient(135deg,rgba(105,27,48,.95),rgba(47,15,48,.95));box-shadow:0 8px 26px rgba(125,35,70,.3);transition:transform .2s,box-shadow .2s}
+.btn.moments:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(180,70,100,.4)}
+.moments-icon{font-size:27px}
+.moments-copy strong,.moments-copy small{display:block}
+.moments-copy small{font-size:12px;opacity:.8}
+.moments-new{margin-left:4px;padding:2px 7px;border-radius:20px;background:var(--gold);color:#2a0a0a;font:700 10px/1.5 Georgia,serif;letter-spacing:.06em}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 section{max-width:900px;margin:0 auto;padding:60px 22px}
@@ -63,6 +69,10 @@ footer{text-align:center;padding:40px 22px 50px;opacity:.75;font-size:14px;borde
   <div id="cd" role="timer" aria-live="off"></div>
   <div class="btns">
     <a class="btn main" href="ar.html">Enter the AR experience</a>
+    <a class="btn moments" href="moments.html">
+      <span class="moments-icon" aria-hidden="true">✨</span>
+      <span class="moments-copy"><strong>Make a Dorothea Moment <span class="moments-new">NEW</span></strong><small>Capture a memory with your friends</small></span>
+    </a>
     <button class="btn" id="cal">Add to calendar</button>
   </div>
 </header>
